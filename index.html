@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一二九的呐喊 · 精神的火炬 —— 纪念“一二·九”学生抗日爱国运动九十一周年</title>
+<meta name="description" content="交互式纪念网页：回顾一二·九运动历史风云，翻转时代口号，点燃传承火炬，完成历史小测，纪念“一二·九”学生抗日爱国运动九十一周年。">
+<style>
+:root{
+  --red-900:#4d0e12; --red-800:#6d141a; --red-700:#8f1d23; --red-600:#a6242c;
+  --gold:#d9a441; --gold-soft:#e8c987; --gold-dim:rgba(217,164,65,.45);
+  --ink:#221a16; --ink-soft:#4a3f36; --paper:#f6f1e7; --card:#fffdf7; --line:#e4d8c2;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  background:var(--paper); color:var(--ink); line-height:1.8; overflow-x:hidden;
+  background-image:radial-gradient(rgba(143,29,35,.04) 1px, transparent 1.5px); background-size:26px 26px;
+}
+button{font:inherit;cursor:pointer}
+/* ---------- 导航 ---------- */
+nav{
+  position:fixed; top:0; left:0; right:0; z-index:40;
+  background:rgba(43,12,14,.93); backdrop-filter:blur(6px);
+  display:flex; align-items:center; gap:4px; padding:0 18px; height:60px;
+  overflow-x:auto; white-space:nowrap; border-bottom:1px solid rgba(217,164,65,.35);
+}
+nav .logo{color:var(--gold); font-weight:700; letter-spacing:.2em; margin-right:14px; flex:none}
+nav a{color:#e9dcc6; text-decoration:none; font-size:.92rem; letter-spacing:.12em; padding:6px 12px; border-radius:6px; flex:none}
+nav a:hover{color:var(--gold-soft); background:rgba(217,164,65,.12)}
+/* ---------- 首屏 ---------- */
+.hero{
+  position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(1200px 600px at 50% -10%, #7a161d 0%, transparent 60%),
+             linear-gradient(180deg, #2a0c0e 0%, #55101555 40%, #6d141a 100%), #4d0e12;
+  overflow:hidden; text-align:center; padding:110px 20px 130px;
+}
+#snow{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.hero-inner{position:relative; z-index:2; max-width:900px}
+.hero-badge{
+  display:inline-block; color:var(--gold-soft); border:1px solid var(--gold-dim);
+  padding:6px 22px; letter-spacing:.4em; font-size:.95rem; margin-bottom:26px; border-radius:2px;
+}
+.hero h1{
+  color:#f7ecd8; font-size:clamp(2.4rem,7vw,4.4rem); letter-spacing:.14em; font-weight:900;
+  text-shadow:0 4px 30px rgba(0,0,0,.5);
+}
+.hero h1 .dot{color:var(--gold); margin:0 .1em}
+.hero-sub{color:#d9c3a4; letter-spacing:.3em; margin-top:18px; font-size:clamp(.9rem,2.2vw,1.1rem)}
+.typewrap{min-height:2.4em; margin-top:34px; color:var(--gold-soft); font-size:clamp(1.05rem,2.6vw,1.45rem); letter-spacing:.18em}
+.cursor{animation:blink 1s steps(1) infinite; color:var(--gold)}
+@keyframes blink{50%{opacity:0}}
+.hero-cta{
+  display:inline-block; margin-top:40px; color:var(--gold-soft); text-decoration:none;
+  border:1px solid var(--gold); padding:10px 34px; letter-spacing:.3em; border-radius:2px;
+  transition:.3s; font-size:.95rem;
+}
+.hero-cta:hover{background:var(--gold); color:#3a0d10}
+.hero-side{
+  position:absolute; top:16vh; writing-mode:vertical-rl; letter-spacing:.55em;
+  color:rgba(232,201,135,.5); font-size:1.02rem; z-index:2; user-select:none;
+}
+.hero-side.left{left:4vw} .hero-side.right{right:4vw}
+.wall{position:absolute; left:0; right:0; bottom:-2px; width:100%; height:92px; z-index:1}
+/* ---------- 通用区块 ---------- */
+section{padding:96px 22px}
+.wrap{max-width:1060px; margin:0 auto}
+.kicker{color:var(--red-600); letter-spacing:.5em; font-size:.85rem; font-weight:700}
+h2{font-size:clamp(1.6rem,4vw,2.3rem); letter-spacing:.12em; margin:10px 0 6px; color:var(--red-800)}
+.rule{width:64px; height:3px; background:linear-gradient(90deg,var(--gold),transparent); margin:14px 0 40px}
+.lead{color:var(--ink-soft); max-width:760px; margin-bottom:36px}
+.reveal{opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease}
+.reveal.in{opacity:1; transform:none}
+/* ---------- 滚动进度 / 回顶 ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:45;background:linear-gradient(90deg,var(--gold),var(--red-600))}
+#toTop{position:fixed;right:26px;bottom:30px;z-index:45;width:46px;height:46px;border-radius:50%;
+  border:1px solid var(--gold-dim);background:rgba(43,12,14,.88);color:var(--gold-soft);font-size:1.15rem;
+  display:grid;place-items:center;opacity:0;pointer-events:none;transition:.3s}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{background:var(--gold);color:#3a0d10}
+/* ---------- 图像档案 ---------- */
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.ph{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:14px 14px 18px;box-shadow:0 8px 26px rgba(90,60,30,.12);cursor:zoom-in;transition:.35s;margin:0}
+.ph:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 16px 36px rgba(90,60,30,.2)}
+.ph .imgbox{overflow:hidden;border-radius:6px;background:#241c17;display:flex;align-items:center;justify-content:center}
+.ph img{width:100%;height:260px;object-fit:cover;display:block;filter:sepia(.22) contrast(1.05);transition:transform .6s,filter .6s}
+.ph.contain img{object-fit:contain;background:#241c17}
+.ph:hover img{transform:scale(1.06);filter:sepia(0) contrast(1.08)}
+.ph figcaption{margin-top:12px;font-size:.88rem;color:var(--ink-soft);line-height:1.7}
+.ph figcaption em{font-style:normal;display:block;margin-top:4px;font-size:.76rem;color:#8a7a63;letter-spacing:.08em}
+.ph .tag{position:absolute;top:22px;right:22px;left:auto;z-index:3;background:var(--red-700);color:var(--gold-soft);
+  font-size:.72rem;letter-spacing:.2em;padding:4px 12px;border-radius:3px;box-shadow:0 3px 10px rgba(77,14,18,.4)}
+.lightbox{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(15,6,6,.85);padding:26px}
+.lightbox.on{display:grid}
+.lightbox figure{max-width:min(92vw,900px);text-align:center;margin:0}
+.lightbox img{max-width:100%;max-height:74vh;border:6px solid var(--paper);border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lightbox figcaption{color:#e8d9bd;margin-top:14px;font-size:.92rem;letter-spacing:.06em;line-height:1.8}
+.lb-close{position:absolute;top:16px;right:22px;background:none;border:0;color:var(--gold-soft);font-size:2.2rem;line-height:1}
+/* ---------- 今昔长廊与对话 ---------- */
+.corridor{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:48px}
+.mile{flex:1 1 150px;max-width:200px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);
+  border-radius:8px;padding:16px 12px;text-align:center;transition:.3s}
+.mile:hover{transform:translateY(-5px);border-top-color:var(--red-700)}
+.mile b{display:block;color:var(--red-700);font-size:1.35rem;letter-spacing:.08em}
+.mile span{font-size:.84rem;color:var(--ink-soft)}
+.dialogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:28px}
+.say{position:relative;padding:30px 26px 22px 30px;border-radius:10px;font-size:1.02rem;line-height:2;letter-spacing:.05em}
+.say::before{content:"\201C";position:absolute;top:8px;left:14px;font-size:3.2rem;line-height:1;opacity:.3;font-family:Georgia,serif}
+.say.then{background:linear-gradient(160deg,#332a24,#221b16);color:#d8c8b2}
+.say.nowq{background:linear-gradient(160deg,var(--red-700),var(--red-900));color:#f3e2c4}
+.say small{display:block;margin-top:10px;font-size:.78rem;letter-spacing:.25em;opacity:.75}
+.hero-91{position:absolute;right:5vw;bottom:12vh;z-index:1;font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(6rem,17vw,14rem);font-weight:900;letter-spacing:.02em;color:transparent;
+  -webkit-text-stroke:1.5px rgba(232,201,135,.16);user-select:none}
+.card .src{display:block;margin-top:12px;font-size:.74rem;color:#8a7a63;letter-spacing:.14em}
+.hintlink{display:inline-block;margin-top:30px;color:var(--red-700);letter-spacing:.22em;text-decoration:none;
+  border-bottom:1px dashed var(--red-600);padding-bottom:3px;transition:.3s}
+.hintlink:hover{color:var(--gold);border-bottom-color:var(--gold)}
+.say.wide{margin-top:36px}
+/* ---------- 历史风云 ---------- */
+.cards3{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:22px}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:10px; padding:26px 24px;
+  box-shadow:0 6px 22px rgba(90,60,30,.08); position:relative; overflow:hidden; transition:.35s;
+}
+.card:hover{transform:translateY(-6px); box-shadow:0 14px 30px rgba(90,60,30,.14)}
+.card::before{content:""; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--red-700),var(--gold))}
+.card h3{color:var(--red-700); letter-spacing:.1em; margin-bottom:12px; font-size:1.12rem}
+.card p{color:var(--ink-soft); font-size:.96rem}
+.card .no{position:absolute; right:14px; top:10px; font-size:2.6rem; color:rgba(143,29,35,.08); font-weight:900}
+/* ---------- 时间线 ---------- */
+.tl{position:relative; padding-left:30px}
+.tl::before{content:""; position:absolute; left:8px; top:6px; bottom:6px; width:2px;
+  background:linear-gradient(180deg,var(--gold),var(--red-700),var(--gold-dim))}
+.tl-item{position:relative; margin-bottom:16px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.tl-item::before{content:""; position:absolute; left:-27px; top:24px; width:12px; height:12px; border-radius:50%;
+  background:var(--red-700); border:2px solid var(--gold); box-shadow:0 0 0 4px rgba(217,164,65,.15)}
+.tl-head{width:100%; display:flex; gap:14px; align-items:baseline; padding:16px 20px; background:none; border:0; text-align:left}
+.tl-date{color:var(--red-700); font-weight:700; white-space:nowrap; letter-spacing:.06em; font-size:.95rem}
+.tl-title{flex:1; font-size:1.06rem; letter-spacing:.06em; color:var(--ink)}
+.tl-plus{color:var(--gold); font-size:1.35rem; line-height:1; transition:transform .3s}
+.tl-item.open .tl-plus{transform:rotate(45deg)}
+.tl-panel{max-height:0; overflow:hidden; transition:max-height .45s ease}
+.tl-item.open .tl-panel{max-height:420px}
+.tl-body{margin:0 20px 20px; padding-top:14px; border-top:1px dashed var(--line); color:var(--ink-soft); font-size:.97rem}
+/* ---------- 口号墙 ---------- */
+#slogans{background:linear-gradient(180deg,#f1e8d8, var(--paper))}
+.flips{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:20px}
+.flip{perspective:1000px; background:none; border:0; padding:0; height:200px; display:block}
+.flip-inner{position:relative; display:block; width:100%; height:100%; transition:transform .65s; transform-style:preserve-3d}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute; inset:0; backface-visibility:hidden; border-radius:10px; display:flex; align-items:center; justify-content:center; padding:18px; text-align:center}
+.face.front{
+  background:linear-gradient(150deg,var(--red-700),var(--red-900)); color:var(--gold-soft);
+  font-size:1.28rem; letter-spacing:.14em; font-weight:700; border:1px solid rgba(217,164,65,.5);
+  box-shadow:0 8px 24px rgba(77,14,18,.35);
+}
+.face.front small{display:block; font-size:.72rem; letter-spacing:.3em; color:rgba(232,201,135,.6); margin-top:10px; font-weight:400}
+.face.back{transform:rotateY(180deg); background:var(--card); border:1px solid var(--line); color:var(--ink-soft); font-size:.9rem; line-height:1.75}
+/* ---------- 火炬 ---------- */
+#torch{background:radial-gradient(900px 500px at 50% 0%, #3a1214 0%, #20090b 70%); color:#e9dcc6}
+#torch .kicker{color:var(--gold)} #torch h2{color:#f3e6cd}
+#torch .lead{color:#c9b394}
+.torch-box{text-align:center}
+.torch-count{font-size:1.05rem; letter-spacing:.2em; color:#d9c3a4}
+.torch-count b{color:var(--gold); font-size:2.2rem; margin:0 6px; vertical-align:-2px}
+#torchGrid{display:flex; flex-wrap:wrap; justify-content:center; gap:10px 8px; max-width:760px; margin:34px auto; min-height:120px}
+.torch{width:20px; height:32px; display:inline-flex; align-items:flex-end; justify-content:center;
+  border-bottom:3px solid rgba(217,164,65,.3); border-radius:0 0 3px 3px}
+.torch i{width:14px; height:20px; border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+  background:radial-gradient(circle at 50% 76%, #ffe3a1 0 26%, #f2a13c 48%, #c33d1e 80%, transparent 82%);
+  opacity:0; transform:scale(.2); transition:.4s}
+.torch.lit i{opacity:1; transform:scale(1); animation:flick 1.5s infinite ease-in-out}
+.torch.lit{filter:drop-shadow(0 0 7px rgba(255,170,60,.85))}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.1,1.22) rotate(2deg)}}
+#torchBtn{
+  background:linear-gradient(150deg,var(--gold),#b9832b); color:#3a0d10; border:0; border-radius:4px;
+  padding:13px 44px; letter-spacing:.3em; font-weight:700; font-size:1rem; transition:.3s;
+  box-shadow:0 6px 20px rgba(217,164,65,.35);
+}
+#torchBtn:hover:not(:disabled){transform:translateY(-3px); box-shadow:0 10px 26px rgba(217,164,65,.5)}
+#torchBtn:disabled{opacity:.55; cursor:default}
+#torchMsg{margin-top:22px; min-height:1.8em; color:var(--gold-soft); letter-spacing:.12em}
+/* ---------- 精神 ---------- */
+.spirits{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; text-align:center}
+.seal{
+  width:88px; height:88px; margin:0 auto 18px; border:3px solid var(--red-700); border-radius:50%;
+  display:grid; place-items:center; color:var(--red-700); font-size:2.3rem; font-weight:900;
+  transform:rotate(-4deg); transition:.35s; background:rgba(143,29,35,.05);
+}
+.spirits .card:hover .seal{transform:rotate(0) scale(1.08); box-shadow:0 0 0 6px rgba(143,29,35,.08)}
+.spirits h3{color:var(--red-700); letter-spacing:.2em; margin-bottom:10px}
+.spirits p{color:var(--ink-soft); font-size:.94rem}
+/* ---------- 今昔 ---------- */
+.desks{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px}
+.desk{border-radius:12px; padding:34px 28px; position:relative; overflow:hidden; transition:.35s}
+.desk:hover{transform:translateY(-5px)}
+.desk.past{background:linear-gradient(160deg,#2b2320,#171210); color:#cbbba6; border:1px solid #3d332c}
+.desk.now{background:linear-gradient(160deg,#fffdf7,#f3e7cf); color:var(--ink-soft); border:1px solid var(--line);
+  box-shadow:0 10px 30px rgba(120,90,40,.15)}
+.desk .year{font-size:2.4rem; font-weight:900; letter-spacing:.1em; margin-bottom:6px}
+.desk.past .year{color:#8d7a66} .desk.now .year{color:var(--red-700)}
+.desk h3{letter-spacing:.14em; margin-bottom:14px; font-size:1.1rem}
+.desk.past h3{color:#d8c8b2} .desk.now h3{color:var(--red-800)}
+.desk p{font-size:.95rem}
+.desk svg{display:block; margin:22px auto 0}
+/* ---------- 小测 ---------- */
+#quiz{background:linear-gradient(180deg,var(--paper),#efe4cf)}
+.quiz-card{max-width:720px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:34px 32px; box-shadow:0 10px 30px rgba(90,60,30,.12)}
+.quiz-top{display:flex; justify-content:space-between; color:var(--red-600); letter-spacing:.15em; font-size:.9rem; margin-bottom:14px}
+.quiz-q{font-size:1.15rem; letter-spacing:.05em; margin-bottom:22px; color:var(--ink)}
+.opts{display:grid; gap:12px}
+.opt{
+  text-align:left; padding:13px 18px; border:1px solid var(--line); border-radius:8px; background:#fbf7ee;
+  color:var(--ink-soft); transition:.25s; letter-spacing:.04em;
+}
+.opt:hover:not(:disabled){border-color:var(--gold); background:#fdf9f0; transform:translateX(4px)}
+.opt.ok{border-color:#2e7d4f; background:#eaf5ee; color:#215c3a; font-weight:700}
+.opt.bad{border-color:#b3402f; background:#f9ece9; color:#8c2f22}
+.opt:disabled{cursor:default}
+.quiz-why{margin-top:18px; padding:14px 16px; border-left:3px solid var(--gold); background:#faf4e6; color:var(--ink-soft); font-size:.93rem; border-radius:0 8px 8px 0; display:none}
+.quiz-why.show{display:block}
+.quiz-next{margin-top:22px; background:var(--red-700); color:#f7ecd8; border:0; border-radius:6px; padding:11px 34px; letter-spacing:.25em; display:none; transition:.3s}
+.quiz-next.show{display:inline-block}
+.quiz-next:hover{background:var(--red-600)}
+.quiz-result{text-align:center; display:none}
+.quiz-result.show{display:block}
+.quiz-result .score{font-size:3rem; color:var(--red-700); font-weight:900; letter-spacing:.06em}
+.quiz-result p{color:var(--ink-soft); margin:12px 0 24px}
+/* ---------- 页脚 / 弹窗 ---------- */
+footer{background:#20090b; color:#c9b394; text-align:center; padding:60px 22px 46px; letter-spacing:.1em}
+footer .f-title{color:var(--gold-soft); font-size:1.1rem; letter-spacing:.25em; margin-bottom:16px}
+footer p{font-size:.88rem; margin-bottom:8px}
+#explainBtn{margin-top:18px; background:none; border:1px solid var(--gold-dim); color:var(--gold-soft); padding:9px 28px; letter-spacing:.25em; border-radius:3px; transition:.3s; font-size:.88rem}
+#explainBtn:hover{background:var(--gold); color:#3a0d10}
+footer .years{margin-top:26px; color:rgba(232,201,135,.45); letter-spacing:.5em}
+.modal{position:fixed; inset:0; z-index:60; display:none; place-items:center; background:rgba(18,7,7,.65); padding:20px}
+.modal.on{display:grid}
+.modal-card{max-width:600px; background:var(--paper); border-radius:12px; padding:34px 32px; position:relative; border-top:5px solid var(--red-700)}
+.modal-card h3{color:var(--red-800); letter-spacing:.2em; margin-bottom:16px}
+.modal-card p{color:var(--ink-soft); font-size:.95rem}
+.modal-close{position:absolute; top:12px; right:14px; background:none; border:0; font-size:1.5rem; color:var(--red-700); line-height:1}
+@media (max-width:900px){ .hero-side{display:none} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<nav aria-label="页面导航">
+  <span class="logo">一二·九</span>
+  <a href="#home">首页</a>
+  <a href="#tide">历史风云</a>
+  <a href="#day">那一天</a>
+  <a href="#gallery">图像档案</a>
+  <a href="#lzu">陇原回响</a>
+  <a href="#slogans">时代呐喊</a>
+  <a href="#torch">火炬传承</a>
+  <a href="#spirit">一二九精神</a>
+  <a href="#desk">今昔之间</a>
+  <a href="#quiz">历史小测</a>
+</nav>
+
+<!-- 首屏 -->
+<header class="hero" id="home">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="hero-91" aria-hidden="true">91</div>
+  <div class="hero-side left">救亡呐喊唤醒沉睡山河</div>
+  <div class="hero-side right">精神火炬照亮奋进征程</div>
+  <div class="hero-inner">
+    <div class="hero-badge">1935 · 12 · 9 &nbsp;北平</div>
+    <h1>一二九的呐喊<span class="dot">·</span>精神的火炬</h1>
+    <p class="hero-sub">纪念“一二·九”学生抗日爱国运动九十一周年（1935—2026）</p>
+    <p class="typewrap"><span id="typeline"></span><span class="cursor">｜</span></p>
+    <a class="hero-cta" href="#tide">走进历史 ↓</a>
+  </div>
+  <svg class="wall" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#2a0c0e" d="M0,120 L0,72 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 h36 v-18 h24 v18 L1440,120 Z"/>
+  </svg>
+</header>
+
+<!-- 历史风云 -->
+<section id="tide">
+  <div class="wrap">
+    <div class="kicker reveal">壹 · 风云</div>
+    <h2 class="reveal">历史风云 · 他们为何而起</h2>
+    <div class="rule reveal"></div>
+    <p class="lead reveal">1935年，日本帝国主义制造“华北事变”，逼迫国民政府接受“何梅协定”“秦土协定”，策划“华北五省自治”，中华民族到了生死存亡的关头。古城北平的莘莘学子，再也不能安坐于书斋。</p>
+    <div class="cards3">
+      <div class="card reveal"><span class="no">01</span>
+        <h3>日寇进逼 · 华北危急</h3>
+        <p>日本策动“华北自治”，企图把华北变成第二个伪满洲国。平津一带炮影憧憧、谍影重重，亡国灭种的阴云笼罩着北平城。</p>
+      </div>
+      <div class="card reveal"><span class="no">02</span>
+        <h3>中共号召 · 救亡方向</h3>
+        <p>1935年8月1日，中国共产党发表《为抗日救国告全体同胞书》（《八一宣言》），号召停止内战、一致抗日，为抗日救亡运动指明了方向。</p>
+      </div>
+      <div class="card reveal"><span class="no">03</span>
+        <h3>学生愤起 · 救亡图存</h3>
+        <p>“华北之大，已经安放不得一张平静的书桌了。”北平大中学校学生在中共北平临时工作委员会的领导下，掀起了抗日救亡的怒潮。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 那一天 · 时间线 -->
+<section id="day">
+  <div class="wrap">
+    <div class="kicker reveal">贰 · 史刻</div>
+    <h2 class="reveal">那一天 · 1935年12月9日</h2>
+    <div class="rule reveal"></div>
+    <p class="lead reveal">点击每一条历史节点，展开那一天的细节。</p>
+    <div class="tl">
+      <div class="tl-item reveal">
+        <button class="tl-head" aria-expanded="false">
+          <span class="tl-date">12月9日 · 清晨</span>
+          <span class="tl-title">集合请愿 · 义愤出书斋</span>
+          <span class="tl-plus">＋</span>
+        </button>
+        <div class="tl-panel"><div class="tl-body">在中共北平临时工作委员会的领导下，北平大中学校一千余名学生汇集起来，向国民党政府军事委员会北平分会请愿，要求抗日救国，反对“华北自治”。请愿队伍遭到军警阻拦，学生们愤而转为游行示威。</div></div>
+      </div>
+      <div class="tl-item reveal">
+        <button class="tl-head" aria-expanded="false">
+          <span class="tl-date">12月9日 · 街头</span>
+          <span class="tl-title">寒风游行 · 口号震古城</span>
+          <span class="tl-plus">＋</span>
+        </button>
+        <div class="tl-panel"><div class="tl-body">游行队伍冒着凛冽寒风行进在北平街头，“打倒日本帝国主义”“停止内战，一致抗日”“反对华北自治”的口号此起彼伏。示威游行遭到军警镇压，学生们以血肉之躯对抗水龙与皮鞭，昭示了青年一代不屈的意志。</div></div>
+      </div>
+      <div class="tl-item reveal">
+        <button class="tl-head" aria-expanded="false">
+          <span class="tl-date">12月16日</span>
+          <span class="tl-title">万人示威 · 反对伪组织</span>
+          <span class="tl-plus">＋</span>
+        </button>
+        <div class="tl-panel"><div class="tl-body">在“冀察政务委员会”预定成立之日，北平学生及市民一万余人举行声势浩大的示威游行，反对成立该傀儡性组织。当天学生与市民四百余人受伤、三十余人被捕，但冀察政务委员会被迫延期成立。</div></div>
+      </div>
+      <div class="tl-item reveal">
+        <button class="tl-head" aria-expanded="false">
+          <span class="tl-date">其后</span>
+          <span class="tl-title">全国响应 · 救亡成怒潮</span>
+          <span class="tl-plus">＋</span>
+        </button>
+        <div class="tl-panel"><div class="tl-body">北平学生的爱国行动得到全国各地的广泛响应，抗日救亡的呼声席卷大江南北。响应浪潮也抵达黄河之滨的兰州：千余名学生走上街头声援北平同学（详见本页“陇原回响”栏目）。1936年2月，中华民族解放先锋队（“民先队”）成立，成员深入前线与农村，宣传抗日救国，走与工农群众相结合的道路。</div></div>
+      </div>
+      <div class="tl-item reveal">
+        <button class="tl-head" aria-expanded="false">
+          <span class="tl-date">历史意义</span>
+          <span class="tl-title">伟大动员 · 准备全民族抗战</span>
+          <span class="tl-plus">＋</span>
+        </button>
+        <div class="tl-panel"><div class="tl-body">一二·九运动揭露了日本吞并华北的阴谋，打击了国民政府的妥协退让政策，促进了中华民族的觉醒，标志着中国人民抗日救亡运动新高潮的到来，为全民族抗战作了准备。毛泽东曾指出：“一二·九运动是准备全民族抗战的伟大事件。”</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 图像档案 -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="kicker reveal">图像 · 档案</div>
+    <h2 class="reveal">图像档案 · 定格的呐喊</h2>
+    <div class="rule reveal"></div>
+    <p class="lead reveal">1935年的镜头记录下这些年轻的面孔，也记录下为历史作证的纪念碑。点击图片可放大查看。</p>
+    <div class="gal">
+      <figure class="ph reveal" data-full="images/march-1935.jpg" data-cap="1935年12月9日，一二·九运动游行队伍中打着校旗的东北大学学生。国通社摄，中国国家图书馆藏，公有领域。">
+        <span class="tag">1935·12·9</span>
+        <div class="imgbox"><img src="images/march-1935.jpg" alt="一二·九运动游行队伍中打着校旗的东北大学学生" loading="lazy"></div>
+        <figcaption>游行队伍中打着校旗的东北大学学生<em>国通社摄 · 中国国家图书馆藏 · 公有领域</em></figcaption>
+      </figure>
+      <figure class="ph contain reveal" data-full="images/speech-1935.jpg" data-cap="1935年12月，清华大学女学生陆璀在北平西直门外进行抗日演讲。万里摄，《大众生活》封面，公有领域（历史扫描件，原始分辨率 224×299）。">
+        <span class="tag">1935·12</span>
+        <div class="imgbox"><img src="images/speech-1935.jpg" alt="清华大学女学生陆璀在北平西直门外进行抗日演讲" loading="lazy"></div>
+        <figcaption>清华大学女学生陆璀在北平西直门外进行抗日演讲<em>万里摄 · 《大众生活》封面 · 公有领域</em></figcaption>
+      </figure>
+      <figure class="ph reveal" data-full="images/monument.jpg" data-cap="今北京国家植物园内的“一二·九”运动纪念碑，石碑铭记着1935年冬天的呐喊。摄影：Yongxinge，CC BY-SA 3.0。">
+        <span class="tag">传承</span>
+        <div class="imgbox"><img src="images/monument.jpg" alt="一二·九运动纪念碑" loading="lazy"></div>
+        <figcaption>北京国家植物园“一二·九”运动纪念碑<em>摄影：Yongxinge · CC BY-SA 3.0</em></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 陇原回响 -->
+<section id="lzu">
+  <div class="wrap">
+    <div class="kicker reveal">陇原 · 回响</div>
+    <h2 class="reveal">陇原回响 · 救亡呐喊的兰州应答</h2>
+    <div class="rule reveal"></div>
+    <p class="lead reveal">一二·九的火光不止在北平燃烧。当消息越过千山万水传至兰州，陇原青年以自己的脚步，回答了北平的呐喊。</p>
+    <div class="cards3">
+      <div class="card reveal"><span class="no">声援</span>
+        <h3>千里声援 · 陇原上街</h3>
+        <p>1935年12月，一二·九运动的消息传到兰州后，乔映淮与甘肃学院、省立一中、省立女师等10余所学校千余名学生及部分青年教师冲出校园、走上街头，举行大规模的反日救国示威游行，积极响应一二·九运动、声援北平爱国学生，揭开了兰州民众爱国抗日民主运动的序幕。</p>
+        <span class="src">据兰州大学新闻网</span>
+      </div>
+      <div class="card reveal"><span class="no">校脉</span>
+        <h3>百年校脉 · 根植呐喊之地</h3>
+        <p>兰州大学创建于1909年，最初名为甘肃法政学堂，百余年根植于黄河之滨。它所守护的这座城，正是1935年冬天救亡呐喊响起的兰州；“自强不息、独树一帜”的校训，与一二·九精神隔代共鸣。</p>
+        <span class="src">据兰州大学官方校史</span>
+      </div>
+      <div class="card reveal"><span class="no">青年</span>
+        <h3>队伍中的青年 · 乔映淮</h3>
+        <p>声援的队伍里，有少年乔映淮的身影。他其后南下南京求学，又返乡执教，在动荡岁月里阅读进步书籍、思想觉悟不断提高——一个普通青年走向革命的道路，正是从那年12月的街头开始的。</p>
+        <span class="src">据兰州大学新闻网</span>
+      </div>
+    </div>
+    <div class="say nowq wide reveal">北平爱国青年学生的抗日救国游行，其影响迅速波及全国，并很快扩展为大规模的群众运动；在兰州，千余名学生的脚步，就是这场群众运动在陇原的第一声回响。<small>—— 据兰州大学新闻网</small></div>
+    <a class="hintlink reveal" href="#torch">此刻，也为他们点亮一支火炬 →</a>
+  </div>
+</section>
+
+<!-- 口号墙 -->
+<section id="slogans">
+  <div class="wrap">
+    <div class="kicker reveal">叁 · 呐喊</div>
+    <h2 class="reveal">时代呐喊 · 点击翻转口号</h2>
+    <div class="rule reveal"></div>
+    <p class="lead reveal">这些口号曾响彻1935年北平的街头。点击卡片，看看每一句呐喊背后的含义。</p>
+    <div class="flips">
+      <button class="flip reveal"><span class="flip-inner">
+        <span class="face front">“打倒日本帝国主义”<small>点击翻转</small></span>
+        <span class="face back">一二·九示威游行的核心口号之一，直指日本帝国主义的侵略野心，表达了全国人民坚决反抗外侮的共同意志。</span>
+      </span></button>
+      <button class="flip reveal"><span class="flip-inner">
+        <span class="face front">“反对华北自治”<small>点击翻转</small></span>
+        <span class="face back">揭露并反对日本以“自治”为名策动“华北五省自治”、制造傀儡政权的阴谋，誓死维护国家领土完整。</span>
+      </span></button>
+      <button class="flip reveal"><span class="flip-inner">
+        <span class="face front">“停止内战，一致抗日”<small>点击翻转</small></span>
+        <span class="face back">反映全民族停止内争、一致对外的共同愿望，与中国共产党《八一宣言》的主张相呼应，成为推动抗日民族统一战线的重要呼声。</span>
+      </span></button>
+      <button class="flip reveal"><span class="flip-inner">
+        <span class="face front">“争取自由，争取自治”<small>点击翻转</small></span>
+        <span class="face back">游行队伍中对民族主权与民主权利的强烈诉求，表达了青年学生不愿做亡国奴、要自己做国家主人的信念。</span>
+      </span></button>
+      <button class="flip reveal"><span class="flip-inner">
+        <span class="face front">“反对日本帝国主义”<small>点击翻转</small></span>
+        <span class="face back">请愿与示威中反复高呼的口号，将斗争矛头鲜明地对准日本帝国主义的侵华政策，唤醒了沉睡的古城与民众。</span>
+      </span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 火炬传承 -->
+<section id="torch">
+  <div class="wrap torch-box">
+    <div class="kicker reveal">肆 · 传承</div>
+    <h2 class="reveal">火炬传承 · 精神不灭</h2>
+    <div class="rule reveal" style="margin-left:auto;margin-right:auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)"></div>
+    <p class="lead reveal" style="margin-left:auto;margin-right:auto;text-align:center">九十一年过去（1935—2026），那支在寒风中举起的火炬从未熄灭。点击按钮点亮一支火炬，让一二·九精神在你的指尖传递。</p>
+    <p class="torch-count reveal">已点亮 <b id="torchCount">0</b>/ 91 支火炬</p>
+    <div id="torchGrid" class="reveal" aria-label="火炬墙"></div>
+    <button id="torchBtn">点亮火炬 · 传递精神</button>
+    <p id="torchMsg" role="status"></p>
+  </div>
+</section>
+
+<!-- 一二九精神 -->
+<section id="spirit">
+  <div class="wrap">
+    <div class="kicker reveal">伍 · 精神</div>
+    <h2 class="reveal">一二九精神 · 历久弥新</h2>
+    <div class="rule reveal"></div>
+    <div class="spirits">
+      <div class="card reveal"><div class="seal">爱</div>
+        <h3>爱国奉献</h3>
+        <p>国家兴亡、匹夫有责。在民族危亡之际挺身而出，把国家和民族的利益置于一切之上。</p>
+      </div>
+      <div class="card reveal"><div class="seal">担</div>
+        <h3>勇于担当</h3>
+        <p>青年为先锋、为桥梁，以天下为己任，把个人命运融入民族命运，扛起时代赋予的使命。</p>
+      </div>
+      <div class="card reveal"><div class="seal">团</div>
+        <h3>团结奋斗</h3>
+        <p>从校园到街头、从北平到全国，万众一心、同仇敌忾，凝聚起抗日救亡的磅礴力量。</p>
+      </div>
+      <div class="card reveal"><div class="seal">奋</div>
+        <h3>自强不息</h3>
+        <p>把救亡的呐喊化为奋进的动力，在逆境中求学、在斗争中成长，以行动书写青春担当。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 今昔之间 -->
+<section id="desk">
+  <div class="wrap">
+    <div class="kicker reveal">陆 · 今昔</div>
+    <h2 class="reveal">从“放不下一张书桌”到“放得下一张书桌”</h2>
+    <div class="rule reveal"></div>
+    <div class="desks">
+      <div class="desk past reveal">
+        <div class="year">1935</div>
+        <h3>华北之大，安放不得一张平静的书桌</h3>
+        <p>城门外是炮影与阴谋，课堂里是悲愤与不安。当一张平静的书桌都成为奢望，他们选择走出书斋，走上街头，用呐喊唤醒一个民族。</p>
+        <p>他们中许多人后来走上抗日前线与敌后根据地，把青春熔进民族解放的洪流；救亡的火种，自这一天起呈燎原之势。</p>
+        <svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true">
+          <g stroke="#8d7a66" stroke-width="4" fill="none" stroke-linecap="round">
+            <path d="M14 26 L96 20"/><path d="M22 26 L18 62"/><path d="M88 22 L92 60"/>
+            <path d="M52 23 L58 34 L50 44 L58 56" stroke-dasharray="3 5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="desk now reveal">
+        <div class="year">2026</div>
+        <h3>窗明几净，书桌之上灯火可亲</h3>
+        <p>九十一年后的今天，明亮的教室、满架的图书。珍惜这张来之不易的书桌，把爱国之情化为报国之行，便是对一二·九精神最好的传承。</p>
+        <p>科研攻关、乡村振兴、卫国戍边、志愿奉献——今天的青年正以同样的担当回答历史：强国有我，请党放心。</p>
+        <svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true">
+          <g stroke="#8f1d23" stroke-width="4" fill="none" stroke-linecap="round">
+            <path d="M14 24 L106 24"/><path d="M22 24 L22 62"/><path d="M98 24 L98 62"/>
+          </g>
+          <circle cx="78" cy="12" r="6" fill="#d9a441"/>
+          <path d="M78 18 L78 24" stroke="#d9a441" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="78" cy="12" r="11" fill="rgba(217,164,65,.25)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="corridor">
+      <div class="mile reveal"><b>1935</b><span>一二·九呐喊，救亡图存</span></div>
+      <div class="mile reveal"><b>1937</b><span>全民族抗战爆发</span></div>
+      <div class="mile reveal"><b>1949</b><span>新中国成立，人民站立</span></div>
+      <div class="mile reveal"><b>1978</b><span>改革开放，奋起直追</span></div>
+      <div class="mile reveal"><b>2026</b><span>民族复兴，强国有我</span></div>
+    </div>
+    <div class="dialogue">
+      <div class="say then reveal">华北之大，已经安放不得一张平静的书桌了。我们走出课堂，是因为身后已是悬崖。<small>—— 1935 · 北平学生的心声</small></div>
+      <div class="say nowq reveal">书桌安放在明亮的教室里，灯火可亲。我们埋头耕耘，是因为前方就是复兴。<small>—— 2026 · 新时代青年的回答</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 历史小测 -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="kicker reveal">柒 · 回响</div>
+    <h2 class="reveal">历史小测 · 你读懂了多少</h2>
+    <div class="rule reveal"></div>
+    <div class="quiz-card reveal">
+      <div id="quizPlay">
+        <div class="quiz-top"><span id="quizStep">第 1 / 4 题</span><span id="quizScore">得分 0</span></div>
+        <p class="quiz-q" id="quizQ"></p>
+        <div class="opts" id="quizOpts"></div>
+        <div class="quiz-why" id="quizWhy"></div>
+        <button class="quiz-next" id="quizNext">下一题 →</button>
+      </div>
+      <div class="quiz-result" id="quizResult">
+        <div class="score" id="resultScore"></div>
+        <p id="resultMsg"></p>
+        <button class="quiz-next show" id="quizRetry">再答一次</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<button id="toTop" aria-label="回到顶部">↑</button>
+
+<footer>
+  <p class="f-title">纪念“一二·九”学生抗日爱国运动九十一周年</p>
+  <p>网络思政文化作品创作大赛 · 交互式网页参赛作品</p>
+  <p>本页面为原创作品；所载史实、日期、地点与口号均经人工逐项核对权威党史资料；AI 仅作为辅助创作工具。</p>
+  <p>历史影像来源：游行与演讲两张照片为公有领域历史照片（维基共享资源：中国国家图书馆藏／万里摄）；纪念碑照片摄影：Yongxinge，CC BY-SA 3.0。</p>
+  <p>“陇原回响”栏目史实来源：兰州大学新闻网（兰州民众声援一二·九运动报道）；校史表述依据兰州大学官方校史。</p>
+  <button id="explainBtn">查看《AI 创作说明》</button>
+  <p class="years">1935 — 2026</p>
+</footer>
+
+<!-- AI 创作说明弹窗 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <h3 id="modalTitle">AI 创作说明</h3>
+    <p>本作品在创作中使用 AI 助手（DeepSeek Harness，模型 qwen3.8-max）生成网页单文件初稿与交互模块代码（时间线展开、口号翻转、火炬传递、知识问答、落雪动画等）；人工负责主题立意、栏目策划、史实核对（对照权威党史资料逐项校验日期、地点、人物与口号）、视觉风格调整与代码逐行审改。AI 生成内容均经人工逐项核验后使用；所用历史影像为维基共享资源的公有领域或 CC 授权素材并已在页面注明来源；作品原创、人工主导、AI 辅助。</p>
+  </div>
+</div>
+
+<!-- 图片放大 -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大查看">
+  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <figure><img id="lbImg" src="" alt=""><figcaption id="lbCap"></figcaption></figure>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- 落雪 ---- */
+  var cv = document.getElementById("snow"), hero = document.querySelector(".hero");
+  if (cv && hero && !RM) {
+    var ctx = cv.getContext("2d"), W = 0, H = 0, flakes = [];
+    function size(){ W = cv.width = hero.offsetWidth; H = cv.height = hero.offsetHeight; }
+    size(); addEventListener("resize", size);
+    for (var i = 0; i < 90; i++) flakes.push({
+      x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4,
+      s: .3 + Math.random() * .7, o: .3 + Math.random() * .5, d: Math.random() * 6.28
+    });
+    (function loop(){
+      ctx.clearRect(0, 0, W, H);
+      for (var j = 0; j < flakes.length; j++) {
+        var f = flakes[j];
+        f.y += f.s / Math.max(H, 1) * 1.5; f.d += .01; f.x += Math.sin(f.d) * .0006;
+        if (f.y > 1) { f.y = -.02; f.x = Math.random(); }
+        ctx.globalAlpha = f.o; ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.r, 0, 6.283); ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ---- 打字机 ---- */
+  var line = document.getElementById("typeline"), TEXT = "华北之大，已经安放不得一张平静的书桌。";
+  if (RM) { line.textContent = TEXT; }
+  else {
+    var ti = 0;
+    (function type(){ if (ti <= TEXT.length) { line.textContent = TEXT.slice(0, ti); ti++; setTimeout(type, 150); } })();
+  }
+
+  /* ---- 滚动显现 ---- */
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: .12 });
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+  }
+
+  /* ---- 时间线手风琴 ---- */
+  document.querySelectorAll(".tl-item").forEach(function(item){
+    var btn = item.querySelector(".tl-head");
+    btn.addEventListener("click", function(){
+      var wasOpen = item.classList.contains("open");
+      document.querySelectorAll(".tl-item.open").forEach(function(o){
+        o.classList.remove("open"); o.querySelector(".tl-head").setAttribute("aria-expanded", "false");
+      });
+      if (!wasOpen) { item.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
+    });
+  });
+  var first = document.querySelector(".tl-item");
+  if (first) { first.classList.add("open"); first.querySelector(".tl-head").setAttribute("aria-expanded", "true"); }
+
+  /* ---- 口号翻转 ---- */
+  document.querySelectorAll(".flip").forEach(function(b){
+    b.addEventListener("click", function(){ b.classList.toggle("on"); });
+  });
+
+  /* ---- 火炬传递 ---- */
+  var TOTAL = 91, lit = 0;
+  var grid = document.getElementById("torchGrid"),
+      countEl = document.getElementById("torchCount"),
+      btn = document.getElementById("torchBtn"),
+      msg = document.getElementById("torchMsg");
+  for (var k = 0; k < TOTAL; k++) {
+    var s = document.createElement("span");
+    s.className = "torch"; s.appendChild(document.createElement("i"));
+    grid.appendChild(s);
+  }
+  var MSGS = [
+    "停止内战，一致抗日", "打倒日本帝国主义", "反对华北自治",
+    "争取自由，争取自治", "天下兴亡，匹夫有责", "青年自强，吾辈奋进"
+  ];
+  btn.addEventListener("click", function(){
+    if (lit >= TOTAL) return;
+    grid.children[lit].classList.add("lit");
+    lit++; countEl.textContent = lit;
+    if (lit >= TOTAL) {
+      msg.textContent = "九十一支火炬齐明——一二·九精神，薪火相传、生生不息！";
+      btn.disabled = true; btn.textContent = "火炬已传满 · 精神永续";
+    } else {
+      msg.textContent = "第 " + lit + " 支火炬点亮 · “" + MSGS[Math.floor(Math.random() * MSGS.length)] + "”";
+    }
+  });
+
+  /* ---- 历史小测 ---- */
+  var QUIZ = [
+    { q: "一二·九运动爆发于哪一年？", opts: ["1931年", "1935年", "1936年", "1937年"], a: 1,
+      why: "1935年12月9日，北平学生抗日救国示威游行爆发，史称一二·九运动。" },
+    { q: "一二·九运动爆发于哪座城市？", opts: ["南京", "上海", "北平", "天津"], a: 2,
+      why: "1935年12月9日，北平大中学校学生举行抗日救国请愿与示威游行。" },
+    { q: "下列哪句是一二·九运动中高呼的口号？", opts: ["停止内战，一致抗日", "扶清灭洋", "驱除鞑虏，恢复中华", "振兴中华"], a: 0,
+      why: "“停止内战，一致抗日”“打倒日本帝国主义”等是一二·九游行的口号。" },
+    { q: "一二·九运动的历史意义是？", opts: [
+        "标志着全民族抗战的开始",
+        "标志着十年内战基本结束",
+        "标志着中国人民抗日救亡运动新高潮的到来",
+        "标志着抗日民族统一战线正式建立" ], a: 2,
+      why: "一二·九运动促进了中华民族的觉醒，标志着抗日救亡运动新高潮的到来，为全民族抗战作了准备。" },
+    { q: "一二·九运动爆发后，兰州10余所学校千余名学生上街游行声援北平学生。据兰州大学新闻网，下列哪所学校是当时的响应学校之一？", opts: [
+        "甘肃学院", "国立兰州大学", "兰州中山大学", "西北师范大学" ], a: 0,
+      why: "据兰州大学新闻网：乔映淮与甘肃学院、省立一中、省立女师等10余所学校千余名学生及部分青年教师举行反日救国示威游行，响应一二·九运动。" }
+  ];
+  var qi = 0, score = 0, answered = false;
+  var elStep = document.getElementById("quizStep"), elScore = document.getElementById("quizScore"),
+      elQ = document.getElementById("quizQ"), elOpts = document.getElementById("quizOpts"),
+      elWhy = document.getElementById("quizWhy"), elNext = document.getElementById("quizNext"),
+      elPlay = document.getElementById("quizPlay"), elResult = document.getElementById("quizResult");
+  function renderQ(){
+    answered = false;
+    var item = QUIZ[qi];
+    elStep.textContent = "第 " + (qi + 1) + " / " + QUIZ.length + " 题";
+    elScore.textContent = "得分 " + score;
+    elQ.textContent = item.q;
+    elWhy.className = "quiz-why"; elWhy.textContent = "";
+    elNext.className = "quiz-next";
+    elOpts.innerHTML = "";
+    item.opts.forEach(function(op, idx){
+      var b = document.createElement("button");
+      b.className = "opt"; b.type = "button"; b.textContent = String.fromCharCode(65 + idx) + ". " + op;
+      b.addEventListener("click", function(){
+        if (answered) return;
+        answered = true;
+        Array.prototype.forEach.call(elOpts.children, function(c){ c.disabled = true; });
+        if (idx === item.a) { b.classList.add("ok"); score++; elScore.textContent = "得分 " + score; }
+        else { b.classList.add("bad"); elOpts.children[item.a].classList.add("ok"); }
+        elWhy.textContent = item.why; elWhy.className = "quiz-why show";
+        elNext.textContent = (qi === QUIZ.length - 1) ? "查看结果 →" : "下一题 →";
+        elNext.className = "quiz-next show";
+      });
+      elOpts.appendChild(b);
+    });
+  }
+  elNext.addEventListener("click", function(){
+    qi++;
+    if (qi < QUIZ.length) renderQ();
+    else {
+      elPlay.style.display = "none";
+      elResult.className = "quiz-result show";
+      document.getElementById("resultScore").textContent = score + " / " + QUIZ.length;
+      document.getElementById("resultMsg").textContent =
+        score === QUIZ.length ? "全对！你是一二·九历史的真正知音。" :
+        score >= 2 ? "不错！回看上方“那一天”与“时代呐喊”，再来一次满分。" :
+        "别灰心，回到“那一天”重温历史，火炬会等你再次点亮。";
+    }
+  });
+  document.getElementById("quizRetry").addEventListener("click", function(){
+    qi = 0; score = 0;
+    elResult.className = "quiz-result";
+    elPlay.style.display = "";
+    renderQ();
+  });
+  renderQ();
+
+  /* ---- 说明弹窗 ---- */
+  var modal = document.getElementById("modal");
+  document.getElementById("explainBtn").addEventListener("click", function(){ modal.classList.add("on"); });
+  document.getElementById("modalClose").addEventListener("click", function(){ modal.classList.remove("on"); });
+  modal.addEventListener("click", function(e){ if (e.target === modal) modal.classList.remove("on"); });
+  addEventListener("keydown", function(e){ if (e.key === "Escape") { modal.classList.remove("on"); lb.classList.remove("on"); } });
+
+  /* ---- 图库灯箱 ---- */
+  var lb = document.getElementById("lightbox"),
+      lbImg = document.getElementById("lbImg"),
+      lbCap = document.getElementById("lbCap");
+  document.querySelectorAll(".ph").forEach(function(fig){
+    fig.addEventListener("click", function(){
+      lbImg.src = fig.getAttribute("data-full");
+      lbImg.alt = fig.querySelector("img").getAttribute("alt") || "";
+      lbCap.textContent = fig.getAttribute("data-cap");
+      lb.classList.add("on");
+    });
+  });
+  document.getElementById("lbClose").addEventListener("click", function(){ lb.classList.remove("on"); });
+  lb.addEventListener("click", function(e){ if (e.target === lb) lb.classList.remove("on"); });
+
+  /* ---- 滚动进度条与回顶 ---- */
+  var prog = document.getElementById("progress"), toTop = document.getElementById("toTop");
+  addEventListener("scroll", function(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+    if (h.scrollTop > 600) { toTop.classList.add("show"); } else { toTop.classList.remove("show"); }
+  }, { passive: true });
+  toTop.addEventListener("click", function(){ scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); });
+})();
+</script>
+</body>
+</html>
